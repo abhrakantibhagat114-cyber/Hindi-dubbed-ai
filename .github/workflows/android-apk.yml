@@ -1,11 +1,12 @@
+
 name: Build Android APKs
 
 on:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
+    branches: [main, master]
+    tags: ['v*']
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
@@ -28,19 +29,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Ensure debug keystore exists for CI build
-        run: |
-          if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-          fi
+      - name: Check Gradle wrapper
+        run: chmod +x gradlew
 
       - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest
@@ -48,31 +38,41 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug
 
-      - name: Upload Debug APK artifact
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: hindidub-ai-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
 
-      - name: Build Signed Release APK (when release secrets are set)
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+      - name: Build Signed Release APK
         env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 --decode > my-upload-key.jks
-          export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
-          ./gradlew :app:assembleRelease
-          rm -f my-upload-key.jks
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && \
+             [ -n "$STORE_PASSWORD" ] && \
+             [ -n "$KEY_PASSWORD" ]; then
 
-      - name: Upload Release APK artifact
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > my-upload-key.jks
+            export KEYSTORE_PATH="$GITHUB_WORKSPACE/my-upload-key.jks"
+
+            ./gradlew :app:assembleRelease
+
+            rm -f my-upload-key.jks
+          else
+            echo "Release signing secrets not configured. Skipping signed release."
+          fi
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: hindidub-ai-release-apk
           path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: ignore
 
-      - name: Create GitHub Release with APKs
+      - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
