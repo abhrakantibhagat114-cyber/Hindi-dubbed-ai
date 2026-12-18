@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">HindiDub AI</string>
+    <string name="app_tagline">Free AI Hindi Video Dubbing Studio</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_script">Script &amp; SRT</string>
+    <string name="nav_server">GPU Server</string>
+    <string name="upload_video_cta">Upload Your Video</string>
+    <string name="start_dubbing_cta">Start Hindi Translation</string>
+    <string name="download_video_cta">DOWNLOAD HINDI VIDEO</string>
+    <string name="download_audio_cta">DOWNLOAD HINDI AUDIO</string>
+    <string name="download_subtitles_cta">DOWNLOAD SUBTITLES (SRT)</string>
+    <string name="consent_label">I confirm I own the rights or have explicit consent from all speakers/faces in this video.</string>
+</resources>

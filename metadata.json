@@ -1,0 +1,6 @@
+{
+  "name": "HindiDub AI",
+  "description": "Free AI Hindi video translator and dubbing studio for Android with automatic language detection, editable Hindi subtitles, natural Hindi voice generation, and optional self-hosted LatentSync GPU lip-sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
